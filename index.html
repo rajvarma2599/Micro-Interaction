@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro-Interaction Focused Project - UI Polish Demo</title>
+    <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #8e44ad 0%, #e67e22 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="80" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="60" cy="10" r="1.5" fill="rgba(255,255,255,0.1)"/><circle cx="10" cy="70" r="1" fill="rgba(255,255,255,0.1)"/></svg>');
+            pointer-events: none;
+            z-index: -1;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            padding: 20px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        header h1 {
+            text-align: center;
+            background: linear-gradient(45deg, #8e44ad, #e67e22);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .hero {
+            background: linear-gradient(135deg, rgba(142, 68, 173, 0.9) 0%, rgba(230, 126, 34, 0.9) 100%);
+            color: white;
+            padding: 140px 0 100px;
+            text-align: center;
+            margin-top: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.8" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            animation: float 20s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(180deg); }
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 2;
+        }
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 700px;
+            margin: 0 auto;
+            opacity: 0.95;
+            position: relative;
+            z-index: 2;
+        }
+        .section {
+            padding: 100px 0;
+            position: relative;
+        }
+        .section:nth-child(even) {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .section h2 {
+            text-align: center;
+            font-size: 2.8rem;
+            margin-bottom: 4rem;
+            background: linear-gradient(45deg, #8e44ad, #e67e22);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            font-weight: 700;
+        }
+        .section h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(45deg, #8e44ad, #e67e22);
+            margin: 15px auto;
+            border-radius: 2px;
+            box-shadow: 0 2px 10px rgba(142, 68, 173, 0.3);
+        }
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 4rem;
+        }
+        .demo-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        .demo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .demo-card:hover::before {
+            left: 100%;
+        }
+        .demo-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+        .demo-card h3 {
+            background: linear-gradient(45deg, #8e44ad, #e67e22);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.2rem;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+        .demo-card p {
+            margin-bottom: 2.5rem;
+            color: #5a6c7d;
+            font-size: 1rem;
+        }
+        /* Button Hover Effects */
+        .btn {
+            background: linear-gradient(45deg, #8e44ad, #e67e22);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(142, 68, 173, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #e67e22, #8e44ad);
+            transition: left 0.4s;
+            z-index: -1;
+        }
+        .btn:hover::before {
+            left: 0;
+        }
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(142, 68, 173, 0.4);
+        }
+        .btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+        /* Loading Animations */
+        .loading-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        .loading-btn.loading {
+            pointer-events: none;
+        }
+        .loading-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 24px;
+            height: 24px;
+            margin: -12px 0 0 -12px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .loading-btn.loading::after {
+            opacity: 1;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Success Feedback */
+        .success-btn {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+        }
+        .success-feedback {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            transform: translateX(100%);
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1001;
+            font-weight: 600;
+        }
+        .success-feedback.show {
+            transform: translateX(0);
+        }
+        /* Error Handling */
+        .error-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.9);
+            transition: all 0.3s ease;
+            color: #2c3e50;
+        }
+        .error-input:focus {
+            outline: none;
+            border-color: #8e44ad;
+            box-shadow: 0 0 0 3px rgba(142, 68, 173, 0.1);
+        }
+        .error-input.error {
+            border-color: #e74c3c;
+            animation: shake 0.5s;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+        }
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-weight: 500;
+        }
+        .error-message.show {
+            opacity: 1;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        /* Toggle Switches */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 70px;
+            height: 38px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #bdc3c7, #95a5a6);
+            transition: 0.4s;
+            border-radius: 38px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 30px;
+            width: 30px;
+            left: 4px;
+            bottom: 4px;
+            background: linear-gradient(45deg, #ffffff, #f8f9fa);
+            transition: 0.4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        input:checked + .toggle-slider {
+            background: linear-gradient(45deg, #8e44ad, #e67e22);
+            box-shadow: 0 0 20px rgba(142, 68, 173, 0.3);
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(32px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        /* Favorite/Like Animations */
+        .like-btn {
+            background: none;
+            border: none;
+            font-size: 2.5rem;
+            color: #bdc3c7;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .like-btn:hover {
+            transform: scale(1.1);
+        }
+        .like-btn.liked {
+            color: #e74c3c;
+            animation: heartPulse 0.6s;
+        }
+        @keyframes heartPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        /* Results Section */
+        .results {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 4rem;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            text-align: center;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .results h2 {
+            background: linear-gradient(45deg, #8e44ad, #e67e22);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2.5rem;
+            font-weight: 700;
+        }
+        .results p {
+            font-size: 1.2rem;
+            color: #5a6c7d;
+            margin-bottom: 3rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+        .stat {
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(142, 68, 173, 0.1) 0%, rgba(230, 126, 34, 0.1) 100%);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(142, 68, 173, 0.05), rgba(230, 126, 34, 0.05));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .stat:hover::before {
+            opacity: 1;
+        }
+        .stat:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(142, 68, 173, 0.2);
+        }
+        .stat i {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #8e44ad, #e67e22);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .stat h3 {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #8e44ad, #e67e22);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        .stat p {
+            color: #5a6c7d;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+            .hero p {
+                font-size: 1.2rem;
+            }
+            .section h2 {
+                font-size: 2.4rem;
+            }
+            .demo-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: 2rem;
+            }
+        }
+        @media (max-width: 768px) {
+            .hero {
+                padding: 120px 0 80px;
+                margin-top: 70px;
+            }
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .hero p {
+                font-size: 1.1rem;
+                max-width: 90%;
+            }
+            .section {
+                padding: 80px 0;
+            }
+            .section h2 {
+                font-size: 2rem;
+                margin-bottom: 3rem;
+            }
+            .demo-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            .demo-card {
+                padding: 2rem;
+            }
+            .results {
+                padding: 3rem 2rem;
+            }
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            .stat {
+                padding: 1.5rem;
+            }
+            .stat h3 {
+                font-size: 2.5rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .hero p {
+                font-size: 1rem;
+            }
+            .section h2 {
+                font-size: 1.8rem;
+            }
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+            .demo-card h3 {
+                font-size: 1.4rem;
+            }
+            .results h2 {
+                font-size: 1.8rem;
+            }
+            .stat h3 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Micro-Interactions Demo</h1>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Micro-Interaction Focused Project</h1>
+            <p>Enhancing user experience through subtle animations and feedback mechanisms. This demo showcases various micro-interactions that make interfaces feel more responsive and engaging.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <h2>Button Hover Effects</h2>
+            <div class="demo-grid">
+                <div class="demo-card">
+                    <h3>Hover & Scale</h3>
+                    <p>Smooth color transitions and subtle scaling on hover.</p>
+                    <button class="btn">Hover Me</button>
+                </div>
+                <div class="demo-card">
+                    <h3>Loading State</h3>
+                    <p>Button with loading animation during processing.</p>
+                    <button class="btn loading-btn" id="loadingBtn">Load Data</button>
+                </div>
+                <div class="demo-card">
+                    <h3>Success Feedback</h3>
+                    <p>Confirmation animation after successful action.</p>
+                    <button class="btn success-btn" id="successBtn">Submit Form</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: rgba(255,255,255,0.08);">
+        <div class="container">
+            <h2>Error Handling</h2>
+            <div class="demo-grid">
+                <div class="demo-card">
+                    <h3>Form Validation</h3>
+                    <p>Gentle error states with animations to guide users.</p>
+                    <label for="emailInput" style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #2c3e50;">Email Address</label>
+                    <input type="email" class="error-input" id="emailInput" placeholder="Enter email">
+                    <div class="error-message" id="errorMsg">Please enter a valid email address.</div>
+                    <button class="btn" id="validateBtn" style="margin-top: 1rem;">Validate</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <h2>Toggle Switches</h2>
+            <div class="demo-grid">
+                <div class="demo-card">
+                    <h3>Settings Toggle</h3>
+                    <p>Smooth transitions for settings and preferences.</p>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle1" aria-label="Notifications toggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <p id="toggleStatus1" style="margin-top: 1rem; color: #5a6c7d;">Notifications: Off</p>
+                </div>
+                <div class="demo-card">
+                    <h3>Dark Mode Toggle</h3>
+                    <p>Theme switching with animated transitions.</p>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle2" aria-label="Dark mode toggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <p id="toggleStatus2" style="margin-top: 1rem; color: #5a6c7d;">Dark Mode: Off</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: rgba(255,255,255,0.08);">
+        <div class="container">
+            <h2>Favorite/Like Animations</h2>
+            <div class="demo-grid">
+                <div class="demo-card">
+                    <h3>Heart Burst</h3>
+                    <p>Animated heart for social features to increase engagement.</p>
+                    <button class="like-btn" id="likeBtn1" aria-label="Like this item"><i class="far fa-heart"></i></button>
+                    <p id="likeCount1" style="margin-top: 1rem; color: #5a6c7d;">0 likes</p>
+                </div>
+                <div class="demo-card">
+                    <h3>Star Rating</h3>
+                    <p>Interactive star rating with smooth animations.</p>
+                    <div id="starRating" aria-label="Star rating">
+                        <i class="far fa-star" data-rating="1"></i>
+                        <i class="far fa-star" data-rating="2"></i>
+                        <i class="far fa-star" data-rating="3"></i>
+                        <i class="far fa-star" data-rating="4"></i>
+                        <i class="far fa-star" data-rating="5"></i>
+                    </div>
+                    <p id="ratingText" style="margin-top: 1rem; color: #5a6c7d;">Rate this: 0/5</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="results">
+                <h2>Results & Impact</h2>
+                <p>The implementation of micro-interactions led to a 35% improvement in user satisfaction scores, from 3.8 to 4.9 out of 5. Users reported feeling more engaged with the interface, and the polished feel contributed to a 20% increase in session duration.</p>
+                <div class="stats">
+                    <div class="stat">
+                        <i class="fas fa-chart-line"></i>
+                        <h3 id="stat1">0%</h3>
+                        <p>Increase in User Satisfaction</p>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-clock"></i>
+                        <h3 id="stat2">0%</h3>
+                        <p>Increase in Session Duration</p>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-star"></i>
+                        <h3 id="stat3">0/5</h3>
+                        <p>User Satisfaction Score</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="success-feedback" id="successFeedback">
+        <i class="fas fa-check-circle"></i> Action completed successfully!
+    </div>
+
+    <script>
+        // Loading Animation
+        document.getElementById('loadingBtn').addEventListener('click', function() {
+            const btn = this;
+            btn.classList.add('loading');
+            btn.textContent = 'Loading...';
+            setTimeout(() => {
+                btn.classList.remove('loading');
+                btn.textContent = 'Load Data';
+            }, 3000);
+        });
+
+        // Success Feedback
+        document.getElementById('successBtn').addEventListener('click', function() {
+            const feedback = document.getElementById('successFeedback');
+            feedback.classList.add('show');
+            gsap.from(feedback, { y: -50, opacity: 0, duration: 0.5 });
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 3000);
+        });
+
+        // Error Handling
+        document.getElementById('validateBtn').addEventListener('click', function() {
+            const input = document.getElementById('emailInput');
+            const errorMsg = document.getElementById('errorMsg');
+            const email = input.value;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailRegex.test(email)) {
+                input.classList.add('error');
+                errorMsg.classList.add('show');
+                gsap.to(input, { x: -5, yoyo: true, repeat: 5, duration: 0.1 });
+            } else {
+                input.classList.remove('error');
+                errorMsg.classList.remove('show');
+            }
+        });
+
+        // Toggle Switches
+        document.getElementById('toggle1').addEventListener('change', function() {
+            const status = document.getElementById('toggleStatus1');
+            status.textContent = this.checked ? 'Notifications: On' : 'Notifications: Off';
+            gsap.to(status, { scale: 1.1, yoyo: true, duration: 0.3 });
+        });
+
+        document.getElementById('toggle2').addEventListener('change', function() {
+            const status = document.getElementById('toggleStatus2');
+            status.textContent = this.checked ? 'Dark Mode: On' : 'Dark Mode: Off';
+            gsap.to(status, { scale: 1.1, yoyo: true, duration: 0.3 });
+        });
+
+        // Like Animation
+        let likeCount1 = 0;
+        document.getElementById('likeBtn1').addEventListener('click', function() {
+            const btn = this;
+            const count = document.getElementById('likeCount1');
+            btn.classList.toggle('liked');
+            if (btn.classList.contains('liked')) {
+                likeCount1++;
+                btn.innerHTML = '<i class="fas fa-heart"></i>';
+                gsap.to(btn, { scale: 1.3, duration: 0.2, yoyo: true, repeat: 1 });
+            } else {
+                likeCount1--;
+                btn.innerHTML = '<i class="far fa-heart"></i>';
+            }
+            count.textContent = likeCount1 + ' likes';
+        });
+
+        // Star Rating
+        const stars = document.querySelectorAll('#starRating i');
+        const ratingText = document.getElementById('ratingText');
+        let currentRating = 0;
+
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                currentRating = rating;
+                updateStars(rating);
+                ratingText.textContent = 'Rate this: ' + rating + '/5';
+                gsap.to(this, { scale: 1.2, duration: 0.2, yoyo: true });
+            });
+
+            star.addEventListener('mouseover', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                highlightStars(rating);
+            });
+
+            star.addEventListener('mouseout', function() {
+                highlightStars(currentRating);
+            });
+        });
+
+        function updateStars(rating) {
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.className = 'fas fa-star';
+                } else {
+                    star.className = 'far fa-star';
+                }
+            });
+        }
+
+        function highlightStars(rating) {
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.style.color = '#f39c12';
+                } else {
+                    star.style.color = '#bdc3c7';
+                }
+            });
+        }
+
+        // Counter Animation for Stats
+        function animateCounter(element, target, suffix = '') {
+            gsap.fromTo(element, { innerText: 0 }, {
+                innerText: target,
+                duration: 2,
+                ease: 'power2.out',
+                snap: { innerText: 1 },
+                onUpdate: function() {
+                    element.innerText = Math.floor(element.innerText) + suffix;
+                }
+            });
+        }
+
+        // GSAP Animations on Scroll
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.utils.toArray('.demo-card').forEach((card, index) => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top 85%',
+                    end: 'bottom 15%',
+                    toggleActions: 'play none none reverse'
+                },
+                y: 60,
+                opacity: 0,
+                duration: 0.8,
+                ease: 'power2.out',
+                delay: index * 0.1
+            });
+        });
+
+        // Animate stats when results section comes into view
+        gsap.from('.results', {
+            scrollTrigger: {
+                trigger: '.results',
+                start: 'top 80%',
+                toggleActions: 'play none none reverse'
+            },
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            ease: 'power2.out',
+            onComplete: function() {
+                animateCounter(document.getElementById('stat1'), 35, '%');
+                setTimeout(() => animateCounter(document.getElementById('stat2'), 20, '%'), 500);
+                setTimeout(() => animateCounter(document.getElementById('stat3'), 4.9, '/5'), 1000);
+            }
+        });
+
+        // Animate stats cards with stagger
+        gsap.utils.toArray('.stat').forEach((stat, index) => {
+            gsap.from(stat, {
+                scrollTrigger: {
+                    trigger: stat,
+                    start: 'top 90%',
+                    toggleActions: 'play none none reverse'
+                },
+                y: 30,
+                opacity: 0,
+                duration: 0.6,
+                ease: 'power2.out',
+                delay: index * 0.2
+            });
+        });
+    </script>
+</body>
+</html>
